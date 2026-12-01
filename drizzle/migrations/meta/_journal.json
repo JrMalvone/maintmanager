@@ -92,6 +92,13 @@
       "when": 1795882312250,
       "tag": "0012_preventive_materials_and_waiting_parts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796168221938,
+      "tag": "0013_fix_reverse_kanban_consumption_rls",
+      "breakpoints": true
     }
   ]
 }
