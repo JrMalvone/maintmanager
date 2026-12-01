@@ -23,6 +23,7 @@ export type Database = {
           sector_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -65,6 +66,7 @@ export type Database = {
           quantity: number
           reversed_movement_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_name?: string | null
           corrective_order_id?: string | null
@@ -132,6 +134,7 @@ export type Database = {
           machine_id: string
           part_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           machine_id: string
@@ -174,6 +177,7 @@ export type Database = {
           target_quantity: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cabinet_id?: string | null
           category?: string
@@ -236,6 +240,7 @@ export type Database = {
           sector_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -274,6 +279,7 @@ export type Database = {
           specialty: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -343,6 +349,7 @@ export type Database = {
           updated_at: string
           work_center: string | null
         }
+        ComputedFields: never
         Insert: {
           apontamentos?: Json | null
           created_at?: string
@@ -468,6 +475,7 @@ export type Database = {
           updated_at: string
           work_center: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -538,6 +546,7 @@ export type Database = {
           technician_registry: string | null
           work_center: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes?: number | null
@@ -581,6 +590,7 @@ export type Database = {
           registration_number: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -609,6 +619,7 @@ export type Database = {
           work_center_electronic: string | null
           work_center_mechanical: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -661,6 +672,7 @@ export type Database = {
           technician_registry: string | null
           work_center: string | null
         }
+        ComputedFields: never
         Insert: {
           apontamentos?: Json | null
           created_at?: string
@@ -739,6 +751,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -764,6 +777,7 @@ export type Database = {
           technician_registry: string | null
           work_center: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes?: number | null
@@ -803,7 +817,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      generate_due_preventive_orders: { Args: never; Returns: number }
+      generate_due_preventive_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
