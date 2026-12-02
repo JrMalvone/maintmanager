@@ -790,13 +790,17 @@ export function OrderDetailSheet({
             )}
 
             {/* Kanban Parts Consumption */}
-            <Separator />
-            <OrderKanbanPartsPanel
-              orderId={order.id}
-              orderType="corrective"
-              machineId={order.machine_id}
-              canEdit={order.status !== "closed"}
-            />
+            {role === "gestor" && (
+              <>
+                <Separator />
+                <OrderKanbanPartsPanel
+                  orderId={order.id}
+                  orderType="corrective"
+                  machineId={order.machine_id}
+                  canEdit={order.status !== "closed"}
+                />
+              </>
+            )}
 
             {/* Solution (if closed) */}
             {order.status === "closed" && order.solution_description && (

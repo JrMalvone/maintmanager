@@ -3,7 +3,7 @@ import { KanbanPartsDashboard } from "@/components/kanban/KanbanPartsDashboard";
 
 export default function KanbanPartsPage() {
   return (
-    <DashboardLayout requiredRoles={["manutencao", "gestor"]}>
+    <DashboardLayout requiredRoles={["gestor"]}>
       <KanbanPartsDashboard />
     </DashboardLayout>
   );

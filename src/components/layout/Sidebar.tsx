@@ -27,7 +27,7 @@ interface NavItem {
   roles: AppRole[];
 }
 
-const navItems: NavItem[] = [
+export const navItems: NavItem[] = [
   {
     label: "Nova Ordem",
     href: "/dashboard/new-order",
@@ -44,7 +44,7 @@ const navItems: NavItem[] = [
     label: "Preventivas & Backlog",
     href: "/dashboard/preventive",
     icon: CalendarCheck,
-    roles: ["manutencao", "gestor"],
+    roles: ["gestor"],
   },
   {
     label: "Equipamentos",
@@ -56,13 +56,13 @@ const navItems: NavItem[] = [
     label: "Calendário Preventivo",
     href: "/dashboard/preventive/calendar",
     icon: CalendarDays,
-    roles: ["manutencao", "gestor"],
+    roles: ["gestor"],
   },
   {
     label: "Kanban de Peças",
     href: "/dashboard/kanban",
     icon: Boxes,
-    roles: ["manutencao", "gestor"],
+    roles: ["gestor"],
   },
   {
     label: "Dashboard",

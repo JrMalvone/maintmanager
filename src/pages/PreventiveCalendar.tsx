@@ -255,4 +255,4 @@ function CalendarContent() {
     {selectedPlan&&<PreventivePlanEditor key={selectedPlan.id} plan={selectedPlan} onClose={()=>setSelectedPlan(null)} onSaved={refresh}/>}
   </div>;
 }
-export default function PreventiveCalendarPage(){return <DashboardLayout requiredRoles={["manutencao","gestor"]}><CalendarContent/></DashboardLayout>;}
+export default function PreventiveCalendarPage(){return <DashboardLayout requiredRoles={["gestor"]}><CalendarContent/></DashboardLayout>;}

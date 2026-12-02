@@ -3,7 +3,7 @@ import { PreventiveDashboard } from "@/components/preventive/PreventiveDashboard
 
 export default function PreventivePage() {
   return (
-    <DashboardLayout requiredRoles={["manutencao", "gestor"]}>
+    <DashboardLayout requiredRoles={["gestor"]}>
       <PreventiveDashboard />
     </DashboardLayout>
   );
