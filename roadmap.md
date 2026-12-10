@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Adicionar e validar PDF individual de preventiva/backlog, roteiro de ordens a fazer e inventário completo por armário Kanban
 - [x] Implementar armários (Kanbans) por setor com estoque por armário e baixa vinculada nas ordens de serviço
 - [x] Separar Kanban por setor, preservar estoque existente e verificar cadastro, reposição e baixa nas ordens
 

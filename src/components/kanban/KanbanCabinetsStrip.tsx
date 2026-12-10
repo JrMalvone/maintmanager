@@ -7,7 +7,7 @@ import {
 import { KanbanTrafficDot } from "./KanbanTrafficBadge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Archive, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, Pencil, Plus, Printer, Trash2 } from "lucide-react";
 
 interface KanbanCabinetsStripProps {
   cabinets: KanbanCabinet[];
@@ -19,6 +19,7 @@ interface KanbanCabinetsStripProps {
   onCreateCabinet: () => void;
   onEditCabinet: (cabinet: KanbanCabinet) => void;
   onDeleteCabinet: (cabinet: KanbanCabinet) => void;
+  onPrintCabinet: (cabinet: KanbanCabinet) => void;
 }
 
 export function KanbanCabinetsStrip({
@@ -31,6 +32,7 @@ export function KanbanCabinetsStrip({
   onCreateCabinet,
   onEditCabinet,
   onDeleteCabinet,
+  onPrintCabinet,
 }: KanbanCabinetsStripProps) {
   const partsByCabinet = new Map<string, KanbanPart[]>();
   for (const part of parts) {
@@ -113,7 +115,12 @@ export function KanbanCabinetsStrip({
                     <p className="text-[11px] text-muted-foreground/80 truncate">{cabinet.location}</p>
                   )}
                 </div>
-                <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                  <Button type="button" size="icon" variant="ghost" className="h-7 w-7"
+                    onClick={() => onPrintCabinet(cabinet)} title="Imprimir lista completa do armário"
+                    aria-label={`Imprimir lista do armário ${cabinet.name}`}>
+                    <Printer className="w-3.5 h-3.5" />
+                  </Button>
                   <Button
                     type="button"
                     size="icon"

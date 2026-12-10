@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react";
+import type jsPDF from "jspdf";
+import { buildPreventiveOrderPdf, downloadReport } from "@/lib/maintenanceReports";
+import { fetchAllRows } from "@/lib/fetchAllRows";
+import { getActiveOrderConsumptions, type KanbanMovement, type KanbanPart, type KanbanCabinet } from "@/lib/kanbanParts";
+import type { PreventiveWorkLog } from "@/lib/preventiveOrders";
 import { PERIODICITIES } from "@/lib/preventiveSchedule";
 import { format, parseISO } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +39,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { AlertTriangle, Package, Pencil, ShoppingCart, TimerOff, Trash2 } from "lucide-react";
+import { AlertTriangle, Package, Pencil, Printer, ShoppingCart, TimerOff, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PreventiveOrderDetailSheetProps {
@@ -59,6 +64,8 @@ export function PreventiveOrderDetailSheet({
   const { workLogs, refetch: refetchLogs } = usePreventiveWorkLogs(order?.id);
   const [editMode, setEditMode] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const [readyPdf, setReadyPdf] = useState<{ orderId: string; doc: jsPDF } | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -87,6 +94,50 @@ export function PreventiveOrderDetailSheet({
       : delay.durationMinutes === 0
         ? "< 1min"
         : formatEstimatedMinutes(delay.durationMinutes);
+
+  async function handlePrint() {
+    if (!order) return;
+    setPrinting(true);
+    try {
+      if (readyPdf?.orderId === order.id) {
+        await downloadReport(readyPdf.doc, `OS_${order.order_type}_${order.id.slice(0, 8)}`);
+        setReadyPdf(null);
+        return;
+      }
+      const [logsResult, movementsResult] = await Promise.all([
+        fetchAllRows((from, to) => supabase.from("preventive_work_logs").select("*").eq("order_id", order.id).order("started_at").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("kanban_movements").select("*").eq("preventive_order_id", order.id).order("created_at").order("id").range(from, to)),
+      ]);
+      if (logsResult.error) throw logsResult.error;
+      if (movementsResult.error) throw movementsResult.error;
+      const movements = (movementsResult.data || []) as KanbanMovement[];
+      const ids = [...new Set(getActiveOrderConsumptions(movements).map(m => m.part_id))];
+      let parts: KanbanPart[] = [];
+      let cabinets: KanbanCabinet[] = [];
+      if (ids.length) {
+        const partsResult = await fetchAllRows((from, to) => supabase.from("kanban_parts").select("*").in("id", ids).order("id").range(from, to));
+        if (partsResult.error) throw partsResult.error;
+        parts = (partsResult.data || []) as KanbanPart[];
+        const cabinetIds = [...new Set(parts.map(p => p.cabinet_id).filter((id): id is string => Boolean(id)))];
+        if (cabinetIds.length) {
+          const result = await fetchAllRows((from, to) => supabase.from("kanban_cabinets").select("*").in("id", cabinetIds).order("id").range(from, to));
+          if (result.error) throw result.error;
+          cabinets = (result.data || []) as KanbanCabinet[];
+        }
+      }
+      const doc = buildPreventiveOrderPdf(order, machines, sectors, (logsResult.data || []) as PreventiveWorkLog[], movements, parts, cabinets);
+      if (matchMedia("(pointer: coarse)").matches) {
+        setReadyPdf({ orderId: order.id, doc });
+        toast({ title: "PDF pronto", description: "Toque em Baixar PDF para salvar ou compartilhar." });
+      } else {
+        await downloadReport(doc, `OS_${order.order_type}_${order.id.slice(0, 8)}`);
+      }
+    } catch {
+      toast({ title: "Não foi possível gerar o PDF", description: "Confira a conexão e tente novamente.", variant: "destructive" });
+    } finally {
+      setPrinting(false);
+    }
+  }
 
   async function handleDelete() {
     if (!order) return;
@@ -125,7 +176,13 @@ export function PreventiveOrderDetailSheet({
                 {PREVENTIVE_STATUS_LABELS[order.status]}
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {role === "gestor" && !editMode && (
+                <Button size="sm" variant="outline" onClick={handlePrint} disabled={printing}>
+                  <Printer className="w-3.5 h-3.5 mr-1" />
+                  {printing ? "Gerando PDF..." : readyPdf?.orderId === order.id ? "Baixar PDF" : "Imprimir Ordem / PDF"}
+                </Button>
+              )}
               {canEdit && !editMode && (
                 <Button size="sm" variant="outline" onClick={() => setEditMode(true)}>
                   <Pencil className="w-3.5 h-3.5 mr-1" /> Editar Tudo

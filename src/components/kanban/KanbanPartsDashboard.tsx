@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { buildKanbanInventoryPdf, downloadReport } from "@/lib/maintenanceReports";
 import { useMachines, useSectors } from "@/hooks/useData";
 import {
   useKanbanParts,
@@ -59,6 +60,7 @@ import {
   PackagePlus,
   Pencil,
   Plus,
+  Printer,
   Search,
   Trash2,
 } from "lucide-react";
@@ -206,6 +208,14 @@ export function KanbanPartsDashboard() {
     return sortKanbanPartsByUrgency(filtered);
   }, [scopedParts, lightFilter]);
 
+  const printCabinet = async (cabinet: KanbanCabinet) => {
+    try {
+      await downloadReport(buildKanbanInventoryPdf(cabinet, parts, machines, sectors), `Inventario_Kanban_${cabinet.name}`);
+    } catch {
+      toast({ title: "Não foi possível gerar a lista do armário", variant: "destructive" });
+    }
+  };
+
   const handleSaveCabinet = async (input: KanbanCabinetInput, editingId?: string) => {
     if (editingId) {
       await updateCabinet(editingId, input);
@@ -280,6 +290,11 @@ export function KanbanPartsDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {cabinetFilter !== "all" && cabinetsMap.has(cabinetFilter) && (
+            <Button variant="outline" onClick={() => printCabinet(cabinetsMap.get(cabinetFilter)!)} className="gap-2">
+              <Printer className="w-4 h-4" /> Imprimir Lista do Armário
+            </Button>
+          )}
           {summary.needsRestock > 0 && (
             <Button
               variant={lightFilter === "restock" ? "default" : "outline"}
@@ -465,6 +480,7 @@ export function KanbanPartsDashboard() {
             setCabinetDialogOpen(true);
           }}
           onDeleteCabinet={setDeleteCabinetTarget}
+          onPrintCabinet={printCabinet}
         />
       )}
 

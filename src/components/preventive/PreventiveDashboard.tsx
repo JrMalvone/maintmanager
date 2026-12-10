@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { buildPreventiveWorklistPdf, downloadReport, getWorklistOrders } from "@/lib/maintenanceReports";
+import { useToast } from "@/hooks/use-toast";
 import { isInReleaseWindow } from "@/lib/preventiveSchedule";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -29,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ClipboardList, Factory, Loader2, Search } from "lucide-react";
+import { ClipboardList, Factory, Loader2, Printer, Search } from "lucide-react";
 import { usePersistedString, usePersistedStringArray } from "@/lib/persistedFilters";
 
 const PREVENTIVE_TABS = ["pending_planning", "waiting_parts", "planned", "in_progress", "completed"] as const;
@@ -38,6 +40,7 @@ const MAINT_TYPES: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "ele
 const PRIORITIES: readonly ("all" | PreventivePriority)[] = ["all", "critical", "high", "medium", "low"];
 
 export function PreventiveDashboard() {
+  const { toast } = useToast();
   const { orders, loading, refetch } = usePreventiveOrders();
   const { sectors } = useSectors();
   const { machines } = useMachines(undefined, false);
@@ -150,6 +153,22 @@ export function PreventiveDashboard() {
 
   const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
 
+  async function printWorklist() {
+    try {
+      const filters = [
+        `Setores: ${sectorIds.length ? sectorIds.map(id => sectorMap.get(id) || id).join(", ") : "Todos"}`,
+        `Tipo: ${typeFilter === "all" ? "Todos" : PREVENTIVE_ORDER_TYPE_LABELS[typeFilter]}`,
+        `Especialidade: ${maintFilter === "all" ? "Todas" : PREVENTIVE_MAINTENANCE_LABELS[maintFilter]}`,
+        `Prioridade: ${priorityFilter === "all" ? "Todas" : PREVENTIVE_PRIORITY_LABELS[priorityFilter]}`,
+        `Busca: ${search.trim() || "Sem busca"}`,
+        "Inclui os três status, independente da aba selecionada",
+      ].join(" | ");
+      await downloadReport(buildPreventiveWorklistPdf(filtered, machines, sectors, filters), "Roteiro_Ordens_a_Fazer");
+    } catch {
+      toast({ title: "Não foi possível gerar o roteiro", variant: "destructive" });
+    }
+  }
+
   function openOrder(order: PreventiveOrder) {
     setSelectedOrderId(order.id);
     setSheetOpen(true);
@@ -224,7 +243,12 @@ export function PreventiveDashboard() {
     <div className="space-y-4 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Preventivas &amp; Backlog</h1>
-        <Button asChild variant="outline"><Link to="/dashboard/preventive/calendar">Calendário de Preventivas</Link></Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={printWorklist} disabled={!getWorklistOrders(filtered).length}>
+            <Printer className="w-4 h-4 mr-2" /> Imprimir Roteiro / A Fazer
+          </Button>
+          <Button asChild variant="outline"><Link to="/dashboard/preventive/calendar">Calendário de Preventivas</Link></Button>
+        </div>
       </div>
 
       {/* Summary KPIs */}
