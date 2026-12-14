@@ -41,7 +41,7 @@ export const navItems: NavItem[] = [
     roles: ["manutencao", "gestor"],
   },
   {
-    label: "Preventivas & Backlog",
+    label: "Backlog",
     href: "/dashboard/preventive",
     icon: CalendarCheck,
     roles: ["gestor"],

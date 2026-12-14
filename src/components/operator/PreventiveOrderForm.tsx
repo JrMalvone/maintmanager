@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   PreventiveMaintenanceType,
   PreventiveOrderType,
+  PREVENTIVE_ORDER_TYPE_LABELS,
   resolvePreventiveWorkCenter,
 } from "@/lib/preventiveOrders";
 import { Button } from "@/components/ui/button";
@@ -30,10 +31,26 @@ import {
   Settings,
   ShoppingCart,
   Zap,
+  Wrench,
+  Leaf,
+  ShieldAlert,
 } from "lucide-react";
 
+const PLANNED_TYPE_OPTIONS: {
+  value: PreventiveOrderType;
+  hint: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  tone: { active: string; icon: string };
+}[] = [
+  { value: "backlog", hint: "Adequação, kaizen ou melhoria técnica", Icon: Lightbulb, tone: { active: "border-amber-500 bg-amber-500/10", icon: "text-amber-400" } },
+  { value: "planned_corrective", hint: "Reparo programado sem parada imediata", Icon: Wrench, tone: { active: "border-orange-500 bg-orange-500/10", icon: "text-orange-400" } },
+  { value: "environmental_deviation", hint: "Vazamentos, descarte, contenção", Icon: Leaf, tone: { active: "border-emerald-500 bg-emerald-500/10", icon: "text-emerald-400" } },
+  { value: "safety_deviation", hint: "Proteções, NR-12, riscos ao operador", Icon: ShieldAlert, tone: { active: "border-red-500 bg-red-500/10", icon: "text-red-400" } },
+  { value: "preventive", hint: "Inspeção, lubrificação ou plano periódico", Icon: CalendarCheck, tone: { active: "border-primary bg-primary/10", icon: "text-primary" } },
+];
+
 const schema = z.object({
-  orderType: z.enum(["preventive", "backlog"]),
+  orderType: z.enum(["backlog", "planned_corrective", "environmental_deviation", "safety_deviation", "preventive"]),
   openerName: z.string().min(2, "Informe o nome completo (mín. 2 caracteres)").max(120),
   openerRegistry: z.string().min(1, "Informe a matrícula").max(40),
   maintenanceType: z.enum(["electronic", "mechanical", "metalwork", "parts_purchase"]),
@@ -126,7 +143,7 @@ export function PreventiveOrderForm() {
       if (error) throw error;
 
       toast({
-        title: orderType === "preventive" ? "Preventiva Registrada" : "Melhoria (Backlog) Registrada",
+        title: orderType === "preventive" ? "Preventiva Registrada" : `${PREVENTIVE_ORDER_TYPE_LABELS[orderType]} Registrada`,
         description: orderType === "preventive" ? "Plano registrado no calendário de preventivas." : "Enviada para Aguardando Planejamento de tempo e prioridade.",
       });
 
@@ -154,9 +171,9 @@ export function PreventiveOrderForm() {
   return (
     <div className="max-w-2xl mx-auto animate-fade-in">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Nova Preventiva / Backlog</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Nova Ordem Planejada</h1>
         <p className="text-muted-foreground mt-1">
-          Cadastre uma manutenção preventiva ou melhoria para planejamento em reunião
+          Cadastre melhorias, corretivas planejadas, desvios ou preventivas para planejamento em reunião
         </p>
       </div>
 
@@ -167,35 +184,24 @@ export function PreventiveOrderForm() {
           <RadioGroup
             value={orderType}
             onValueChange={(v) => setOrderType(v as PreventiveOrderType)}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           >
-            <Label
-              htmlFor="type-preventive"
-              className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                orderType === "preventive" ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"
-              }`}
-            >
-              <RadioGroupItem value="preventive" id="type-preventive" />
-              <CalendarCheck className="w-5 h-5 text-primary shrink-0" />
-              <div>
-                <span className="font-semibold block">Preventiva</span>
-                <span className="text-xs text-muted-foreground">Inspeção, lubrificação ou plano periódico</span>
-              </div>
-            </Label>
-
-            <Label
-              htmlFor="type-backlog"
-              className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                orderType === "backlog" ? "border-amber-500 bg-amber-500/10" : "border-border hover:border-amber-500/50"
-              }`}
-            >
-              <RadioGroupItem value="backlog" id="type-backlog" />
-              <Lightbulb className="w-5 h-5 text-amber-400 shrink-0" />
-              <div>
-                <span className="font-semibold block">Backlog (Melhoria)</span>
-                <span className="text-xs text-muted-foreground">Adequação, kaizen ou melhoria técnica</span>
-              </div>
-            </Label>
+            {PLANNED_TYPE_OPTIONS.map(({ value, hint, Icon, tone }) => (
+              <Label
+                key={value}
+                htmlFor={`type-${value}`}
+                className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                  orderType === value ? tone.active : "border-border hover:border-primary/50"
+                }`}
+              >
+                <RadioGroupItem value={value} id={`type-${value}`} />
+                <Icon className={`w-5 h-5 shrink-0 ${tone.icon}`} />
+                <div>
+                  <span className="font-semibold block">{PREVENTIVE_ORDER_TYPE_LABELS[value]}</span>
+                  <span className="text-xs text-muted-foreground">{hint}</span>
+                </div>
+              </Label>
+            ))}
           </RadioGroup>
         </div>
 
@@ -399,7 +405,7 @@ export function PreventiveOrderForm() {
           ) : (
             <>
               <Send className="w-5 h-5 mr-2" />
-              Registrar {orderType === "preventive" ? "Preventiva" : "Backlog"}
+              Registrar {PREVENTIVE_ORDER_TYPE_LABELS[orderType]}
             </>
           )}
         </Button>

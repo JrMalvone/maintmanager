@@ -35,7 +35,7 @@ import { ClipboardList, Factory, Loader2, Printer, Search } from "lucide-react";
 import { usePersistedString, usePersistedStringArray } from "@/lib/persistedFilters";
 
 const PREVENTIVE_TABS = ["pending_planning", "waiting_parts", "planned", "in_progress", "completed"] as const;
-const ORDER_TYPES: readonly ("all" | PreventiveOrderType)[] = ["all", "preventive", "backlog"];
+const ORDER_TYPES: readonly ("all" | PreventiveOrderType)[] = ["all", "backlog", "planned_corrective", "environmental_deviation", "safety_deviation", "preventive"];
 const MAINT_TYPES: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "electronic", "mechanical", "metalwork", "parts_purchase"];
 const PRIORITIES: readonly ("all" | PreventivePriority)[] = ["all", "critical", "high", "medium", "low"];
 
@@ -242,7 +242,7 @@ export function PreventiveDashboard() {
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Preventivas &amp; Backlog</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Backlog</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={printWorklist} disabled={!getWorklistOrders(filtered).length}>
             <Printer className="w-4 h-4 mr-2" /> Imprimir Roteiro / A Fazer
@@ -315,9 +315,9 @@ export function PreventiveDashboard() {
         </div>
         <SectorMultiSelect sectors={sectors} selected={sectorIds} onChange={setSectorIds} />
         <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as "all" | PreventiveOrderType)}>
-          <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue placeholder="Classificação" /></SelectTrigger>
+          <SelectTrigger className="w-[190px] h-8 text-xs"><SelectValue placeholder="Classificação" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Preventiva e Backlog</SelectItem>
+            <SelectItem value="all">Todos os tipos</SelectItem>
             {(Object.keys(PREVENTIVE_ORDER_TYPE_LABELS) as PreventiveOrderType[]).map((k) => (
               <SelectItem key={k} value={k}>{PREVENTIVE_ORDER_TYPE_LABELS[k]}</SelectItem>
             ))}

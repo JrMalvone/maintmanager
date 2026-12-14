@@ -25,6 +25,9 @@ import {
   User,
   Wrench,
   Zap,
+  Wrench as WrenchType,
+  Leaf,
+  ShieldAlert,
 } from "lucide-react";
 
 interface PreventiveOrderCardProps {
@@ -40,6 +43,14 @@ const PRIORITY_CLASS: Record<PreventivePriority, string> = {
   high: "status-badge bg-orange-500/20 text-orange-400 border border-orange-500/50",
   medium: "priority-medium",
   low: "priority-low",
+};
+
+const TYPE_STYLE: Record<PreventiveOrder["order_type"], { cls: string; Icon: React.ComponentType<{ className?: string }> }> = {
+  preventive: { cls: "bg-primary/15 text-primary border-primary/40", Icon: CalendarCheck },
+  backlog: { cls: "bg-amber-500/15 text-amber-400 border-amber-500/40", Icon: Lightbulb },
+  planned_corrective: { cls: "bg-orange-500/15 text-orange-400 border-orange-500/40", Icon: WrenchType },
+  environmental_deviation: { cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/40", Icon: Leaf },
+  safety_deviation: { cls: "bg-red-500/15 text-red-400 border-red-500/40", Icon: ShieldAlert },
 };
 
 const MAINT_ICON: Record<PreventiveMaintenanceType, React.ComponentType<{ className?: string }>> = {
@@ -92,12 +103,10 @@ export function PreventiveOrderCard({
           <span
             className={cn(
               "inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold border",
-              isPreventive
-                ? "bg-primary/15 text-primary border-primary/40"
-                : "bg-amber-500/15 text-amber-400 border-amber-500/40"
+              (TYPE_STYLE[order.order_type] ?? TYPE_STYLE.backlog).cls
             )}
           >
-            {isPreventive ? <CalendarCheck className="w-3 h-3" /> : <Lightbulb className="w-3 h-3" />}
+            {(() => { const T = (TYPE_STYLE[order.order_type] ?? TYPE_STYLE.backlog).Icon; return <T className="w-3 h-3" />; })()}
             {PREVENTIVE_ORDER_TYPE_LABELS[order.order_type]}
           </span>
           <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium border", MAINT_COLOR[order.maintenance_type])}>

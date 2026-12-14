@@ -402,7 +402,7 @@ export function PreventiveOrderDetailSheet({
             {/* Kanban Parts Consumption */}
             <OrderKanbanPartsPanel
               orderId={order.id}
-              orderType={order.order_type}
+              orderType={order.order_type === "preventive" ? "preventive" : "backlog"}
               machineId={order.machine_id}
               canEdit={order.status !== "completed" && order.status !== "canceled"}
             />

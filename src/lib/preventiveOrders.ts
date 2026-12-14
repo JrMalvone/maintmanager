@@ -1,7 +1,12 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import { dateKey, type Periodicity } from "./preventiveSchedule";
 
-export type PreventiveOrderType = "preventive" | "backlog";
+export type PreventiveOrderType =
+  | "backlog"
+  | "planned_corrective"
+  | "environmental_deviation"
+  | "safety_deviation"
+  | "preventive";
 export type PreventiveOrderStatus =
   | "pending_planning"
   | "waiting_parts"
@@ -71,8 +76,11 @@ export interface PreventiveWorkLog {
 }
 
 export const PREVENTIVE_ORDER_TYPE_LABELS: Record<PreventiveOrderType, string> = {
+  backlog: "Melhoria",
+  planned_corrective: "Corretiva Planejada",
+  environmental_deviation: "Desvio de Meio Ambiente",
+  safety_deviation: "Desvio de Segurança",
   preventive: "Preventiva",
-  backlog: "Backlog (Melhoria)",
 };
 
 export const PREVENTIVE_STATUS_LABELS: Record<PreventiveOrderStatus, string> = {

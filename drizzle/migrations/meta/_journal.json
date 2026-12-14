@@ -99,6 +99,13 @@
       "when": 1796168221938,
       "tag": "0013_fix_reverse_kanban_consumption_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797277842271,
+      "tag": "0014_planned_order_categories",
+      "breakpoints": true
     }
   ]
 }

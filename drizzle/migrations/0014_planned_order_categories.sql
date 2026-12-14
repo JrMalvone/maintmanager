@@ -1,0 +1,3 @@
+ALTER TABLE public.preventive_backlog_orders DROP CONSTRAINT preventive_backlog_orders_order_type_check;
+ALTER TABLE public.preventive_backlog_orders ADD CONSTRAINT preventive_backlog_orders_order_type_check CHECK (order_type = ANY (ARRAY['preventive','backlog','planned_corrective','environmental_deviation','safety_deviation']));
+COMMENT ON COLUMN public.preventive_backlog_orders.order_type IS 'preventive | backlog (Melhoria) | planned_corrective | environmental_deviation | safety_deviation';

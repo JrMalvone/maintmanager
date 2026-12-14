@@ -19,7 +19,7 @@ export default function NewOrderPage() {
             </TabsTrigger>
             <TabsTrigger value="preventive" className="h-10 gap-2 text-sm font-semibold">
               <CalendarCheck className="w-4 h-4" />
-              Preventiva / Backlog
+              Planejada
             </TabsTrigger>
           </TabsList>
 
