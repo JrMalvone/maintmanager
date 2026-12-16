@@ -18,8 +18,7 @@ export type PreventivePriority = "low" | "medium" | "high" | "critical";
 export type PreventiveMaintenanceType =
   | "electronic"
   | "mechanical"
-  | "metalwork"
-  | "parts_purchase";
+  | "metalwork";
 
 export interface PreventiveOrder {
   id: string;
@@ -110,14 +109,13 @@ export const PREVENTIVE_MAINTENANCE_LABELS: Record<PreventiveMaintenanceType, st
   electronic: "Elétrica",
   mechanical: "Mecânica",
   metalwork: "Serralheria",
-  parts_purchase: "Compra de Peças",
 };
 
 const WORK_CENTER_SUFFIX: Record<PreventiveMaintenanceType, string> = {
   electronic: "ELT",
   mechanical: "MEC",
-  metalwork: "SER",
-  parts_purchase: "CMP",
+  // Serralheria is booked on the sector's mechanical work center.
+  metalwork: "MEC",
 };
 
 export function formatEstimatedMinutes(minutes: number | null | undefined): string {
@@ -211,7 +209,9 @@ export function resolvePreventiveWorkCenter(
   const effective =
     staffSpecialty === "electronic" || staffSpecialty === "mechanical"
       ? staffSpecialty
-      : maintenanceType;
+      : maintenanceType === "metalwork"
+        ? "mechanical"
+        : maintenanceType;
 
   if (effective === "electronic" && sector?.work_center_electronic?.trim()) {
     return sector.work_center_electronic.trim();

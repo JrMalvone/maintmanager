@@ -1,0 +1,2 @@
+ALTER TABLE public.preventive_backlog_orders DROP CONSTRAINT preventive_backlog_orders_maintenance_type_check;
+ALTER TABLE public.preventive_backlog_orders ADD CONSTRAINT preventive_backlog_orders_maintenance_type_check CHECK (maintenance_type = ANY (ARRAY['electronic'::text, 'mechanical'::text, 'metalwork'::text]));

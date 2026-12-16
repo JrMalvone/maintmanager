@@ -29,7 +29,6 @@ import {
   Loader2,
   Send,
   Settings,
-  ShoppingCart,
   Zap,
   Wrench,
   Leaf,
@@ -53,7 +52,7 @@ const schema = z.object({
   orderType: z.enum(["backlog", "planned_corrective", "environmental_deviation", "safety_deviation", "preventive"]),
   openerName: z.string().min(2, "Informe o nome completo (mín. 2 caracteres)").max(120),
   openerRegistry: z.string().min(1, "Informe a matrícula").max(40),
-  maintenanceType: z.enum(["electronic", "mechanical", "metalwork", "parts_purchase"]),
+  maintenanceType: z.enum(["electronic", "mechanical", "metalwork"]),
   title: z.string().min(3, "Informe um título resumido (mín. 3 caracteres)").max(160),
   description: z.string().min(5, "Descreva a atividade com pelo menos 5 caracteres").max(2000),
 });
@@ -291,13 +290,13 @@ export function PreventiveOrderForm() {
           )}
         </div>
 
-        {/* Maintenance Type (4 options) */}
+        {/* Maintenance Type */}
         <div className="industrial-card p-6 space-y-4">
           <h2 className="font-semibold text-lg border-b border-border pb-2">Tipo de Manutenção *</h2>
           <RadioGroup
             value={maintenanceType ?? ""}
             onValueChange={(v) => setMaintenanceType(v as PreventiveMaintenanceType)}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             <Label
               htmlFor="pm-electronic"
@@ -330,17 +329,6 @@ export function PreventiveOrderForm() {
               <RadioGroupItem value="metalwork" id="pm-metalwork" />
               <Hammer className="w-5 h-5 text-purple-400" />
               <span className="font-medium">Serralheria</span>
-            </Label>
-
-            <Label
-              htmlFor="pm-parts"
-              className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                maintenanceType === "parts_purchase" ? "border-emerald-500 bg-emerald-500/10" : "border-border hover:border-emerald-500/50"
-              }`}
-            >
-              <RadioGroupItem value="parts_purchase" id="pm-parts" />
-              <ShoppingCart className="w-5 h-5 text-emerald-400" />
-              <span className="font-medium">Compra de Peças</span>
             </Label>
           </RadioGroup>
         </div>

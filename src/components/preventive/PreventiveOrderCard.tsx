@@ -57,14 +57,12 @@ const MAINT_ICON: Record<PreventiveMaintenanceType, React.ComponentType<{ classN
   electronic: Zap,
   mechanical: Settings,
   metalwork: Hammer,
-  parts_purchase: ShoppingCart,
 };
 
 const MAINT_COLOR: Record<PreventiveMaintenanceType, string> = {
   electronic: "text-blue-400 border-blue-500/40 bg-blue-500/10",
   mechanical: "text-orange-400 border-orange-500/40 bg-orange-500/10",
   metalwork: "text-purple-400 border-purple-500/40 bg-purple-500/10",
-  parts_purchase: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
 };
 
 export function PreventiveOrderCard({

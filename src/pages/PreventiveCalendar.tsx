@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { usePersistedBoolean, usePersistedString, usePersistedStringArray } from "@/lib/persistedFilters";
 
 const CALENDAR_VIEWS = ["month", "year"] as const;
-const CALENDAR_AREAS: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "electronic", "mechanical", "metalwork", "parts_purchase"];
+const CALENDAR_AREAS: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "electronic", "mechanical", "metalwork"];
 
 type CalendarEvent = {
   date: string;

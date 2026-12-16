@@ -36,7 +36,7 @@ import { usePersistedString, usePersistedStringArray } from "@/lib/persistedFilt
 
 const PREVENTIVE_TABS = ["pending_planning", "waiting_parts", "planned", "in_progress", "completed"] as const;
 const ORDER_TYPES: readonly ("all" | PreventiveOrderType)[] = ["all", "backlog", "planned_corrective", "environmental_deviation", "safety_deviation", "preventive"];
-const MAINT_TYPES: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "electronic", "mechanical", "metalwork", "parts_purchase"];
+const MAINT_TYPES: readonly ("all" | PreventiveMaintenanceType)[] = ["all", "electronic", "mechanical", "metalwork"];
 const PRIORITIES: readonly ("all" | PreventivePriority)[] = ["all", "critical", "high", "medium", "low"];
 
 export function PreventiveDashboard() {

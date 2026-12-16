@@ -12,15 +12,13 @@ import {
 } from "@/lib/preventiveOrders";
 
 describe("preventive & backlog order rules", () => {
-  it("supports all 4 maintenance types requested", () => {
+  it("offers only Elétrica, Mecânica and Serralheria as maintenance types", () => {
     expect(Object.keys(PREVENTIVE_MAINTENANCE_LABELS).sort()).toEqual([
       "electronic",
       "mechanical",
       "metalwork",
-      "parts_purchase",
     ]);
     expect(PREVENTIVE_MAINTENANCE_LABELS.metalwork).toBe("Serralheria");
-    expect(PREVENTIVE_MAINTENANCE_LABELS.parts_purchase).toBe("Compra de Peças");
   });
 
   it("requires both estimated time and confirmed materials before releasing to execution", () => {
@@ -96,16 +94,17 @@ describe("preventive & backlog order rules", () => {
     expect(formatEstimatedMinutes(150)).toBe("2h 30min");
   });
 
-  it("resolves work centers for all maintenance types including metalwork and parts_purchase", () => {
+  it("books metalwork on the sector's mechanical work center", () => {
     const sector = {
-      name: "Cartucho",
-      work_center_electronic: "CAR-ELT",
-      work_center_mechanical: "CAR-MEC",
+      name: "Rifles .50",
+      work_center_electronic: "RIF-ELT",
+      work_center_mechanical: "RIF-MEC",
     };
-    expect(resolvePreventiveWorkCenter("electronic", sector)).toBe("CAR-ELT");
-    expect(resolvePreventiveWorkCenter("mechanical", sector)).toBe("CAR-MEC");
-    expect(resolvePreventiveWorkCenter("metalwork", sector)).toBe("CAR-SER");
-    expect(resolvePreventiveWorkCenter("parts_purchase", sector)).toBe("CAR-CMP");
+    expect(resolvePreventiveWorkCenter("electronic", sector)).toBe("RIF-ELT");
+    expect(resolvePreventiveWorkCenter("mechanical", sector)).toBe("RIF-MEC");
+    expect(resolvePreventiveWorkCenter("metalwork", sector)).toBe("RIF-MEC");
+    // Sector without configured codes still falls back to the mechanical suffix.
+    expect(resolvePreventiveWorkCenter("metalwork", { name: "Rifles .50" })).toBe("RIF-MEC");
   });
 
   it("flags overdue planned date for uncompleted preventive orders including in_progress", () => {
