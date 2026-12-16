@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { buildPreventiveWorklistPdf, downloadReport, getWorklistOrders } from "@/lib/maintenanceReports";
 import { useToast } from "@/hooks/use-toast";
 import { isInReleaseWindow } from "@/lib/preventiveSchedule";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { BACKLOG_PERIOD_KEY, BACKLOG_PERIODS, normalizeBacklogPeriod, backlogPeriodRange, matchesBacklogPeriod, describeBacklogPeriod, type BacklogPeriod } from "@/lib/backlogPeriod";
 import { Button } from "@/components/ui/button";
 import { usePreventiveOrders } from "@/hooks/usePreventiveOrders";
 import { useMachines, useSectors } from "@/hooks/useData";
@@ -55,6 +56,31 @@ export function PreventiveDashboard() {
   const [maintFilter, setMaintFilter] = usePersistedString<"all" | PreventiveMaintenanceType>("cmms.preventive.maintType", "all", MAINT_TYPES);
   const [priorityFilter, setPriorityFilter] = usePersistedString<"all" | PreventivePriority>("cmms.preventive.priority", "all", PRIORITIES);
   const [now, setNow] = useState(() => new Date());
+  const [params, setParams] = useSearchParams();
+  const [savedPeriod] = useState(() => {
+    try { return normalizeBacklogPeriod(JSON.parse(localStorage.getItem(BACKLOG_PERIOD_KEY) || "null")); }
+    catch { return normalizeBacklogPeriod(null); }
+  });
+  const period = useMemo(() => params.has("period") ? normalizeBacklogPeriod({
+    preset: params.get("period") as BacklogPeriod["preset"], from: params.get("from") || "", to: params.get("to") || "",
+  }) : savedPeriod, [params, savedPeriod]);
+  useEffect(() => {
+    try { localStorage.setItem(BACKLOG_PERIOD_KEY, JSON.stringify(period)); } catch { /* Storage may be unavailable. */ }
+  }, [period]);
+  function changePeriod(next: BacklogPeriod) {
+    setParams(previous => {
+      const nextParams = new URLSearchParams(previous);
+      nextParams.set("period", next.preset);
+      if (next.preset === "custom") {
+        nextParams.set("from", next.from);
+        nextParams.set("to", next.to);
+      } else {
+        nextParams.delete("from");
+        nextParams.delete("to");
+      }
+      return nextParams;
+    }, { replace: true });
+  }
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
@@ -70,6 +96,7 @@ export function PreventiveDashboard() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
+      if (!matchesBacklogPeriod(o, period, now)) return false;
       if (o.order_type === "preventive" && o.scheduled_date && (o.status === "planned" || o.status === "pending_planning") && !isInReleaseWindow(o.scheduled_date)) return false;
       if (typeFilter !== "all" && o.order_type !== typeFilter) return false;
       if (maintFilter !== "all" && o.maintenance_type !== maintFilter) return false;
@@ -85,7 +112,7 @@ export function PreventiveDashboard() {
       }
       return true;
     });
-  }, [orders, typeFilter, maintFilter, priorityFilter, sectorIds, search, machineMap]);
+  }, [orders, typeFilter, maintFilter, priorityFilter, sectorIds, search, machineMap, period, now]);
 
   const sortPriorityThenOldest = (a: PreventiveOrder, b: PreventiveOrder) => {
     const pw = PREVENTIVE_PRIORITY_WEIGHT[a.priority] - PREVENTIVE_PRIORITY_WEIGHT[b.priority];
@@ -156,6 +183,7 @@ export function PreventiveDashboard() {
   async function printWorklist() {
     try {
       const filters = [
+        `Período: ${describeBacklogPeriod(period, now)} (ativas: abertura ou programação; concluídas: encerramento)`,
         `Setores: ${sectorIds.length ? sectorIds.map(id => sectorMap.get(id) || id).join(", ") : "Todos"}`,
         `Tipo: ${typeFilter === "all" ? "Todos" : PREVENTIVE_ORDER_TYPE_LABELS[typeFilter]}`,
         `Especialidade: ${maintFilter === "all" ? "Todas" : PREVENTIVE_MAINTENANCE_LABELS[maintFilter]}`,
@@ -249,6 +277,25 @@ export function PreventiveDashboard() {
           </Button>
           <Button asChild variant="outline"><Link to="/dashboard/preventive/calendar">Calendário de Preventivas</Link></Button>
         </div>
+      </div>
+
+      <div className="industrial-card p-3 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">Período de análise</span>
+          <Select value={period.preset} onValueChange={preset => changePeriod({ ...period, preset: preset as BacklogPeriod["preset"] })}>
+            <SelectTrigger aria-label="Período de análise" className="w-[180px] h-9"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {Object.entries(BACKLOG_PERIODS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {period.preset === "custom" && <>
+            <label className="flex items-center gap-2 text-xs">De<Input aria-label="Data inicial" type="date" value={period.from} max={period.to || undefined} onChange={e => changePeriod({ ...period, from: e.target.value })} className="w-[165px] h-9" /></label>
+            <label className="flex items-center gap-2 text-xs">Até<Input aria-label="Data final" type="date" value={period.to} min={period.from || undefined} onChange={e => changePeriod({ ...period, to: e.target.value })} className="w-[165px] h-9" /></label>
+          </>}
+          <span className="text-xs text-muted-foreground">{describeBacklogPeriod(period, now)}</span>
+        </div>
+        <p className="text-xs text-muted-foreground">Ordens ativas: abertura ou data programada no período. Concluídas: data de encerramento. Para ver pendências antigas, selecione Todo o Período.</p>
+        {period.preset === "custom" && !backlogPeriodRange(period, now) && <p role="alert" className="text-xs text-destructive">Selecione as duas datas, com a data final igual ou posterior à inicial.</p>}
       </div>
 
       {/* Summary KPIs */}

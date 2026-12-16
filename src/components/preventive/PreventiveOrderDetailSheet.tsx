@@ -41,6 +41,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { AlertTriangle, Package, Pencil, Printer, ShoppingCart, TimerOff, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/dateUtils";
 
 interface PreventiveOrderDetailSheetProps {
   order: PreventiveOrder | null;
@@ -229,6 +230,16 @@ export function PreventiveOrderDetailSheet({
             {(order.status === "pending_planning" || order.status === "waiting_parts") && canEdit && (
               <PreventivePlanningCard order={order} onUpdate={onUpdate} />
             )}
+
+            <div className="industrial-card p-4 space-y-3">
+              <h3 className="text-sm font-semibold">Datas e Horários da Ordem</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div><span className="text-xs text-muted-foreground block">Aberta em</span><span>{formatDateTime(order.created_at)}</span></div>
+                <div><span className="text-xs text-muted-foreground block">Iniciada em</span><span>{order.started_at ? formatDateTime(order.started_at) : "Não iniciada"}</span></div>
+                <div><span className="text-xs text-muted-foreground block">Encerrada em</span><span>{order.finished_at ? formatDateTime(order.finished_at) : order.status === "canceled" ? "Ordem cancelada" : "Não encerrada"}</span></div>
+              </div>
+              <p className="text-xs text-muted-foreground">O início corresponde à entrada do primeiro manutentor; o encerramento, à conclusão da ordem.</p>
+            </div>
 
             {/* Core details */}
             {(delay.isDateOverdue || delay.isTimeExceeded || delay.isPartsOverdue) && (

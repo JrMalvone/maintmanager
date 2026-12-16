@@ -1,5 +1,7 @@
 # Architecture decisions
 
+- Resolve Backlog periods in `src/lib/backlogPeriod.ts`; active orders match opening or schedule, completed orders match finish, and canceled orders without finish match update time. Keep the period in URL parameters and its independent saved filter so navigation and PDFs use identical selection.
+
 - Keep preventive recurrence in dedicated plans; generate one active cycle per plan with a daily SQL job and recalculate from actual completion in a transaction so calendar projections and execution stay consistent.
 
 - Gate backend-session restoration with a window-scoped login marker in `src/lib/auth.ts`, clearing restored tokens with local sign-out on a fresh window; this requires login after relaunch without editing the generated client or logging out other devices.
